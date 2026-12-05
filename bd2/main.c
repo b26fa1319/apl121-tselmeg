@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #define MAX_DAYS 366
 
 typedef struct
@@ -12,6 +13,7 @@ void showMenu(void);
 void addDay(Weather days[], int *count);
 void clearInput(void);
 void showAllDays(Weather days[], int count);
+void searchByDate(Weather days[], int count);
 int main(void)
 {
     int choice, ch;
@@ -34,7 +36,7 @@ int main(void)
         {
             case 1: addDay(days, &count); break;
             case 2: showAllDays(days, count); break;
-            case 3: printf("Search by date selected.\n"); break;
+            case 3: searchByDate(days, count); break;
             case 4: printf("Sort by temperature selected.\n"); break;
             case 5: printf("Show coldest days selected.\n"); break;
             case 6: printf("Monthly average selected.\n"); break;
@@ -134,4 +136,45 @@ void showAllDays(Weather days[], int count)
         printf("Wind speed: %.1f m/s\n", days[i].wind);
         printf("Note: %s\n", days[i].note);
     }
+}
+
+void searchByDate(Weather days[], int count)
+{
+    char date[12];
+    int i;
+
+    if (count == 0)
+    {
+        printf("No records found!\n");
+        return;
+    }
+
+    printf("Enter date to search (YYYY-MM-DD): ");
+    if (scanf("%11s", date) != 1)
+    {
+        clearInput();
+        return;
+    }
+    clearInput();
+
+    if (strlen(date) != 10)
+    {
+        printf("Invalid date!\n");
+        return;
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        if (strcmp(days[i].date, date) == 0)
+        {
+            printf("\nRecord found!\n");
+            printf("Date: %s\n", days[i].date);
+            printf("Temperature: %.1f C\n", days[i].celsius);
+            printf("Wind speed: %.1f m/s\n", days[i].wind);
+            printf("Note: %s\n", days[i].note);
+            return;
+        }
+    }
+
+    printf("Date not found!\n");
 }
