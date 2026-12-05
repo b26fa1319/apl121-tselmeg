@@ -16,6 +16,8 @@ void showAllDays(Weather days[], int count);
 void searchByDate(Weather days[], int count);
 void sortByTemperature(Weather days[], int count);
 void showColdestDays(Weather days[], int count);
+double monthlySum(Weather days[], int count, char month[], int *matched);
+void monthlyAverage(Weather days[], int count);
 int main(void)
 {
     int choice, ch;
@@ -41,7 +43,7 @@ int main(void)
             case 3: searchByDate(days, count); break;
             case 4: sortByTemperature(days, count); break;
             case 5: showColdestDays(days, count); break;
-            case 6: printf("Monthly average selected.\n"); break;
+            case 6: monthlyAverage(days, count); break;
             case 7: printf("Save data selected.\n"); break;
             case 0: printf("Goodbye!\n"); break;
             default: printf("Invalid choice!\n");
@@ -243,4 +245,62 @@ void showColdestDays(Weather days[], int count)
         printf("Wind speed: %.1f m/s\n", days[minIndex].wind);
         printf("Note: %s\n", days[minIndex].note);
     }
+}
+double monthlySum(Weather days[], int count, char month[], int *matched)
+{
+    if (count == 0)
+        return 0;
+
+    if (strncmp(days[count - 1].date, month, 7) == 0)
+    {
+        (*matched)++;
+        return days[count - 1].celsius +
+               monthlySum(days, count - 1, month, matched);
+    }
+
+    return monthlySum(days, count - 1, month, matched);
+}
+
+void monthlyAverage(Weather days[], int count)
+{
+    char month[9];
+    int matched = 0;
+    double sum, average;
+
+    if (count == 0)
+    {
+        printf("No records found!\n");
+        return;
+    }
+
+    printf("Enter month (YYYY-MM): ");
+
+    if (scanf("%8s", month) != 1)
+    {
+        clearInput();
+        return;
+    }
+
+    clearInput();
+
+    if (strlen(month) != 7 || month[4] != '-')
+    {
+        printf("Invalid month!\n");
+        return;
+    }
+
+    sum = monthlySum(days, count, month, &matched);
+
+    if (matched == 0)
+    {
+        printf("No records for this month!\n");
+        return;
+    }
+
+    average = sum / matched;
+
+    printf("\n=== MONTHLY AVERAGE ===\n");
+    printf("Month: %s\n", month);
+    printf("Total days: %d\n", matched);
+    printf("Average temperature: %.1f C\n", average);
 }
