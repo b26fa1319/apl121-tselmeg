@@ -22,6 +22,7 @@ void monthlyAverage(Weather days[], int count);
 void saveData(Weather days[], int count);
 int loadData(Weather days[]);
 int isValidDate(char date[]);
+void printTemperature(double celsius);
 int main(void)
 {
     int choice, ch;
@@ -156,7 +157,7 @@ void showAllDays(Weather days[], int count)
     {
         printf("\nRecord %d\n", i + 1);
         printf("Date: %s\n", days[i].date);
-        printf("Temperature: %.1f C\n", days[i].celsius);
+        printTemperature(days[i].celsius);
         printf("Wind speed: %.1f m/s\n", days[i].wind);
         printf("Note: %s\n", days[i].note);
     }
@@ -193,7 +194,7 @@ void searchByDate(Weather days[], int count)
         {
             printf("\nRecord found!\n");
             printf("Date: %s\n", days[i].date);
-            printf("Temperature: %.1f C\n", days[i].celsius);
+            printTemperature(days[i].celsius);
             printf("Wind speed: %.1f m/s\n", days[i].wind);
             printf("Note: %s\n", days[i].note);
             return;
@@ -261,7 +262,7 @@ void showColdestDays(Weather days[], int count)
         used[minIndex] = 1;
 
         printf("\n%d. Date: %s\n", i + 1, days[minIndex].date);
-        printf("Temperature: %.1f C\n", days[minIndex].celsius);
+        printTemperature(days[minIndex].celsius);
         printf("Wind speed: %.1f m/s\n", days[minIndex].wind);
         printf("Note: %s\n", days[minIndex].note);
     }
@@ -427,4 +428,34 @@ int isValidDate(char date[])
         return 0;
 
     return 1;
+}
+void printTemperature(double celsius)
+{
+    double fahrenheit;
+
+    fahrenheit = celsius * 9.0 / 5.0 + 32;
+
+    printf("Temperature: %.1f C\n", celsius);
+    printf("Fahrenheit: %.1f F\n", fahrenheit);
+
+    if (celsius >= 0)
+    {
+        printf("Warm - Light jacket\n");
+    }
+    else if (celsius >= -10)
+    {
+        printf("Cool - Warm jacket and hat\n");
+    }
+    else if (celsius >= -20)
+    {
+        printf("Cold - Winter jacket and gloves\n");
+    }
+    else if (celsius >= -30)
+    {
+        printf("Very cold - Layer clothes and wear warm boots\n");
+    }
+    else
+    {
+        printf("Extreme cold - Wear very warm clothes and limit time outside\n");
+    }
 }
