@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #define MAX_DAYS 366
+#define DATA_FILE "bd2/data/weather.txt"
 
 typedef struct
 {
@@ -18,11 +19,13 @@ void sortByTemperature(Weather days[], int count);
 void showColdestDays(Weather days[], int count);
 double monthlySum(Weather days[], int count, char month[], int *matched);
 void monthlyAverage(Weather days[], int count);
+void saveData(Weather days[], int count);
+int loadData(Weather days[]);
 int main(void)
 {
     int choice, ch;
     Weather days[MAX_DAYS];
-    int count = 0;
+    int count = loadData(days);
     do
     {
         showMenu();
@@ -44,7 +47,7 @@ int main(void)
             case 4: sortByTemperature(days, count); break;
             case 5: showColdestDays(days, count); break;
             case 6: monthlyAverage(days, count); break;
-            case 7: printf("Save data selected.\n"); break;
+            case 7: saveData(days, count); break;
             case 0: printf("Goodbye!\n"); break;
             default: printf("Invalid choice!\n");
         }
@@ -303,4 +306,71 @@ void monthlyAverage(Weather days[], int count)
     printf("Month: %s\n", month);
     printf("Total days: %d\n", matched);
     printf("Average temperature: %.1f C\n", average);
+}
+void saveData(Weather days[], int count)
+{
+    FILE *file;
+    int i;
+
+    file = fopen(DATA_FILE, "w");
+
+    if (file == NULL)
+    {
+        printf("Cannot open file!\n");
+        return;
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        if (fprintf(file, "%s\t%.17g\t%.17g\t%s\n",
+                    days[i].date,
+                    days[i].celsius,
+                    days[i].wind,
+                    days[i].note) < 0)
+        {
+            printf("Error saving data!\n");
+            fclose(file);
+            return;
+        }
+    }
+
+    if (fclose(file) != 0)
+    {
+        printf("Error closing file!\n");
+        return;
+    }
+
+    printf("Data saved successfully!\n");
+    printf("Saved records: %d\n", count);
+}
+
+int loadData(Weather days[])
+{
+    FILE *file;
+    int count = 0;
+
+    file = fopen(DATA_FILE, "r");
+
+    if (file == NULL)
+    {
+        printf("No saved data found.\n");
+        return 0;
+    }
+
+    while (count < MAX_DAYS &&
+           fscanf(file, "%10s %lf %lf %80[^\n]",
+                  days[count].date,
+                  &days[count].celsius,
+                  &days[count].wind,
+                  days[count].note) == 4)
+    {
+        count++;
+    }
+
+    fclose(file);
+
+    printf("Data loaded successfully!\n");
+    printf("Loaded records: %d\n", count);
+
+    return count;
 }
