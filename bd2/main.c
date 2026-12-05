@@ -21,6 +21,7 @@ double monthlySum(Weather days[], int count, char month[], int *matched);
 void monthlyAverage(Weather days[], int count);
 void saveData(Weather days[], int count);
 int loadData(Weather days[]);
+int isValidDate(char date[]);
 int main(void)
 {
     int choice, ch;
@@ -77,7 +78,8 @@ void clearInput(void)
 void addDay(Weather days[], int *count)
 {
     Weather item;
-    int ok;
+    int ok, i;
+    char date[12];
 
     if (*count >= MAX_DAYS)
     {
@@ -85,11 +87,26 @@ void addDay(Weather days[], int *count)
         return;
     }
 
-    printf("Enter date (YYYY-MM-DD): ");
-    ok = scanf("%10s", item.date);
-    clearInput();
-    if (ok != 1)
+  printf("Enter date (YYYY-MM-DD): ");
+ok = scanf(" %11[^\n]", date);
+clearInput();
+
+if (ok != 1 || !isValidDate(date))
+{
+    printf("Invalid date!\n");
+    return;
+}
+
+for (i = 0; i < *count; i++)
+{
+    if (strcmp(days[i].date, date) == 0)
+    {
+        printf("Date already exists!\n");
         return;
+    }
+}
+
+strcpy(item.date, date);
 
     printf("Enter temperature (C): ");
     ok = scanf("%lf", &item.celsius);
@@ -373,4 +390,41 @@ int loadData(Weather days[])
     printf("Loaded records: %d\n", count);
 
     return count;
+}
+int isValidDate(char date[])
+{
+    int year, month, day, i;
+    int monthDays[12] = {31, 28, 31, 30, 31, 30,
+                         31, 31, 30, 31, 30, 31};
+
+    if (strlen(date) != 10)
+        return 0;
+
+    if (date[4] != '-' || date[7] != '-')
+        return 0;
+
+    for (i = 0; i < 10; i++)
+    {
+        if (i != 4 && i != 7)
+        {
+            if (date[i] < '0' || date[i] > '9')
+                return 0;
+        }
+    }
+
+    sscanf(date, "%d-%d-%d", &year, &month, &day);
+
+    if (year < 1 || month < 1 || month > 12)
+        return 0;
+
+    if (year % 400 == 0 ||
+        (year % 4 == 0 && year % 100 != 0))
+    {
+        monthDays[1] = 29;
+    }
+
+    if (day < 1 || day > monthDays[month - 1])
+        return 0;
+
+    return 1;
 }
