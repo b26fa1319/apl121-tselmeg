@@ -1,5 +1,9 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <errno.h>
+
 #define MAX_DAYS 366
 #define DATA_FILE "bd2/data/weather.txt"
 
@@ -10,6 +14,7 @@ typedef struct
     double wind;
     char note[81];
 } Weather;
+
 void showMenu(void);
 void addDay(Weather days[], int *count);
 void clearInput(void);
@@ -23,9 +28,13 @@ void saveData(Weather days[], int count);
 int loadData(Weather days[]);
 int isValidDate(char date[]);
 void printTemperature(double celsius);
+int readLine(char text[], int size);
+int readNumber(double *value);
+int readChoice(void);
+
 int main(void)
 {
-    int choice, ch;
+    int choice;
     Weather days[MAX_DAYS];
     int count = loadData(days);
     do
@@ -33,13 +42,7 @@ int main(void)
         showMenu();
         printf("Choose [0-7]: ");
 
-        if (scanf("%d", &choice) != 1)
-        {
-            while ((ch = getchar()) != '\n' && ch != EOF) { }
-            if (ch == EOF)
-                return 0;
-            choice = -1;
-        }
+        choice = readChoice();
 
         switch (choice)
         {
@@ -50,7 +53,10 @@ int main(void)
             case 5: showColdestDays(days, count); break;
             case 6: monthlyAverage(days, count); break;
             case 7: saveData(days, count); break;
-            case 0: printf("Goodbye!\n"); break;
+            case 0:
+                saveData(days, count);
+                printf("Goodbye!\n");
+                break;
             default: printf("Invalid choice!\n");
         }
     } while (choice != 0);
@@ -70,6 +76,7 @@ void showMenu(void)
     printf("7. Save data\n");
     printf("0. Exit\n");
 }
+
 void clearInput(void)
 {
     int ch;
@@ -79,8 +86,9 @@ void clearInput(void)
 void addDay(Weather days[], int *count)
 {
     Weather item;
-    int ok, i;
+    int i;
     char date[12];
+    char note[82];
 
     if (*count >= MAX_DAYS)
     {
@@ -88,59 +96,65 @@ void addDay(Weather days[], int *count)
         return;
     }
 
-  printf("Enter date (YYYY-MM-DD): ");
-ok = scanf(" %11[^\n]", date);
-clearInput();
-
-if (ok != 1 || !isValidDate(date))
-{
-    printf("Invalid date!\n");
-    return;
-}
-
-for (i = 0; i < *count; i++)
-{
-    if (strcmp(days[i].date, date) == 0)
+    printf("Enter date (YYYY-MM-DD): ");
+    if (!readLine(date, sizeof(date)) || !isValidDate(date))
     {
-        printf("Date already exists!\n");
+        printf("Invalid date!\n");
         return;
     }
-}
 
-strcpy(item.date, date);
+    for (i = 0; i < *count; i++)
+    {
+        if (strcmp(days[i].date, date) == 0)
+        {
+            printf("Date already exists!\n");
+            return;
+        }
+    }
+
+    strcpy(item.date, date);
 
     printf("Enter temperature (C): ");
-    ok = scanf("%lf", &item.celsius);
-    clearInput();
-
-    if (ok != 1 || !(item.celsius >= -60 && item.celsius <= 20))
+    if (!readNumber(&item.celsius) ||
+        !(item.celsius >= -60 && item.celsius <= 20))
     {
         printf("Invalid temperature!\n");
         return;
     }
 
     printf("Enter wind speed (m/s): ");
-    ok = scanf("%lf", &item.wind);
-    clearInput();
-
-    if (ok != 1 || !(item.wind >= 0 && item.wind <= 100))
+    if (!readNumber(&item.wind) ||
+        !(item.wind >= 0 && item.wind <= 100))
     {
         printf("Invalid wind speed!\n");
         return;
     }
 
     printf("Enter note: ");
-    ok = scanf(" %80[^\n]", item.note);
-    clearInput();
-    if (ok != 1)
+    if (!readLine(note, sizeof(note)) || strlen(note) > 80)
+    {
+        printf("Invalid note!\n");
         return;
+    }
 
+    i = 0;
+    while (isspace((unsigned char)note[i]))
+        i++;
+
+    if (note[i] == '\0')
+    {
+        printf("Invalid note!\n");
+        return;
+    }
+
+    strcpy(item.note, note + i);
     days[*count] = item;
     (*count)++;
 
     printf("Record added successfully!\n");
     printf("Total records: %d\n", *count);
 }
+
 void showAllDays(Weather days[], int count)
 {
     int i;
@@ -175,14 +189,7 @@ void searchByDate(Weather days[], int count)
     }
 
     printf("Enter date to search (YYYY-MM-DD): ");
-    if (scanf("%11s", date) != 1)
-    {
-        clearInput();
-        return;
-    }
-    clearInput();
-
-    if (strlen(date) != 10)
+    if (!readLine(date, sizeof(date)) || !isValidDate(date))
     {
         printf("Invalid date!\n");
         return;
@@ -203,6 +210,7 @@ void searchByDate(Weather days[], int count)
 
     printf("Date not found!\n");
 }
+
 void sortByTemperature(Weather days[], int count)
 {
     int i, j;
@@ -230,6 +238,7 @@ void sortByTemperature(Weather days[], int count)
     printf("Sorted from coldest to warmest!\n");
     showAllDays(days, count);
 }
+
 void showColdestDays(Weather days[], int count)
 {
     int i, j, minIndex;
@@ -267,6 +276,7 @@ void showColdestDays(Weather days[], int count)
         printf("Note: %s\n", days[minIndex].note);
     }
 }
+
 double monthlySum(Weather days[], int count, char month[], int *matched)
 {
     if (count == 0)
@@ -285,6 +295,7 @@ double monthlySum(Weather days[], int count, char month[], int *matched)
 void monthlyAverage(Weather days[], int count)
 {
     char month[9];
+    char date[11];
     int matched = 0;
     double sum, average;
 
@@ -296,15 +307,16 @@ void monthlyAverage(Weather days[], int count)
 
     printf("Enter month (YYYY-MM): ");
 
-    if (scanf("%8s", month) != 1)
+    if (!readLine(month, sizeof(month)) || strlen(month) != 7)
     {
-        clearInput();
+        printf("Invalid month!\n");
         return;
     }
 
-    clearInput();
+    strcpy(date, month);
+    strcat(date, "-01");
 
-    if (strlen(month) != 7 || month[4] != '-')
+    if (!isValidDate(date))
     {
         printf("Invalid month!\n");
         return;
@@ -325,6 +337,7 @@ void monthlyAverage(Weather days[], int count)
     printf("Total days: %d\n", matched);
     printf("Average temperature: %.1f C\n", average);
 }
+
 void saveData(Weather days[], int count)
 {
     FILE *file;
@@ -392,6 +405,7 @@ int loadData(Weather days[])
 
     return count;
 }
+
 int isValidDate(char date[])
 {
     int year, month, day, i;
@@ -429,6 +443,7 @@ int isValidDate(char date[])
 
     return 1;
 }
+
 void printTemperature(double celsius)
 {
     double fahrenheit;
@@ -458,4 +473,67 @@ void printTemperature(double celsius)
     {
         printf("Extreme cold - Wear very warm clothes and limit time outside\n");
     }
+}
+
+int readLine(char text[], int size)
+{
+    char *newline;
+
+    if (fgets(text, size, stdin) == NULL)
+        return 0;
+
+    newline = strchr(text, '\n');
+    if (newline != NULL)
+    {
+        *newline = '\0';
+        return 1;
+    }
+
+    if (!feof(stdin))
+    {
+        clearInput();
+        return 0;
+    }
+
+    return 1;
+}
+
+int readNumber(double *value)
+{
+    char line[128];
+    char *end;
+
+    if (!readLine(line, sizeof(line)))
+        return 0;
+
+    errno = 0;
+    *value = strtod(line, &end);
+
+    if (end == line || errno == ERANGE)
+        return 0;
+
+    while (isspace((unsigned char)*end))
+        end++;
+
+    return *end == '\0';
+}
+
+int readChoice(void)
+{
+    double number;
+
+    if (!readNumber(&number))
+    {
+        if (feof(stdin))
+            return 0;
+        return -1;
+    }
+
+    if (!(number >= 0 && number <= 7))
+        return -1;
+
+    if (number != (int)number)
+        return -1;
+
+    return (int)number;
 }
