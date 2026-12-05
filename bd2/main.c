@@ -1,11 +1,22 @@
 #include <stdio.h>
+#define MAX_DAYS 366
 
+typedef struct
+{
+    char date[11];
+    double celsius;
+    double wind;
+    char note[81];
+} Weather;
 void showMenu(void);
-
+void addDay(Weather days[], int *count);
+void clearInput(void);
+void showAllDays(Weather days[], int count);
 int main(void)
 {
     int choice, ch;
-
+    Weather days[MAX_DAYS];
+    int count = 0;
     do
     {
         showMenu();
@@ -21,8 +32,8 @@ int main(void)
 
         switch (choice)
         {
-            case 1: printf("Add a day selected.\n"); break;
-            case 2: printf("Show all days selected.\n"); break;
+            case 1: addDay(days, &count); break;
+            case 2: showAllDays(days, count); break;
             case 3: printf("Search by date selected.\n"); break;
             case 4: printf("Sort by temperature selected.\n"); break;
             case 5: printf("Show coldest days selected.\n"); break;
@@ -47,4 +58,80 @@ void showMenu(void)
     printf("6. Monthly average\n");
     printf("7. Save data\n");
     printf("0. Exit\n");
+}
+void clearInput(void)
+{
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF) { }
+}
+
+void addDay(Weather days[], int *count)
+{
+    Weather item;
+    int ok;
+
+    if (*count >= MAX_DAYS)
+    {
+        printf("Diary is full!\n");
+        return;
+    }
+
+    printf("Enter date (YYYY-MM-DD): ");
+    ok = scanf("%10s", item.date);
+    clearInput();
+    if (ok != 1)
+        return;
+
+    printf("Enter temperature (C): ");
+    ok = scanf("%lf", &item.celsius);
+    clearInput();
+
+    if (ok != 1 || !(item.celsius >= -60 && item.celsius <= 20))
+    {
+        printf("Invalid temperature!\n");
+        return;
+    }
+
+    printf("Enter wind speed (m/s): ");
+    ok = scanf("%lf", &item.wind);
+    clearInput();
+
+    if (ok != 1 || !(item.wind >= 0 && item.wind <= 100))
+    {
+        printf("Invalid wind speed!\n");
+        return;
+    }
+
+    printf("Enter note: ");
+    ok = scanf(" %80[^\n]", item.note);
+    clearInput();
+    if (ok != 1)
+        return;
+
+    days[*count] = item;
+    (*count)++;
+
+    printf("Record added successfully!\n");
+    printf("Total records: %d\n", *count);
+}
+void showAllDays(Weather days[], int count)
+{
+    int i;
+
+    if (count == 0)
+    {
+        printf("No records found!\n");
+        return;
+    }
+
+    printf("\n=== ALL WEATHER RECORDS ===\n");
+
+    for (i = 0; i < count; i++)
+    {
+        printf("\nRecord %d\n", i + 1);
+        printf("Date: %s\n", days[i].date);
+        printf("Temperature: %.1f C\n", days[i].celsius);
+        printf("Wind speed: %.1f m/s\n", days[i].wind);
+        printf("Note: %s\n", days[i].note);
+    }
 }
