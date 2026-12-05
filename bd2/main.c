@@ -14,6 +14,8 @@ void addDay(Weather days[], int *count);
 void clearInput(void);
 void showAllDays(Weather days[], int count);
 void searchByDate(Weather days[], int count);
+void sortByTemperature(Weather days[], int count);
+void showColdestDays(Weather days[], int count);
 int main(void)
 {
     int choice, ch;
@@ -37,8 +39,8 @@ int main(void)
             case 1: addDay(days, &count); break;
             case 2: showAllDays(days, count); break;
             case 3: searchByDate(days, count); break;
-            case 4: printf("Sort by temperature selected.\n"); break;
-            case 5: printf("Show coldest days selected.\n"); break;
+            case 4: sortByTemperature(days, count); break;
+            case 5: showColdestDays(days, count); break;
             case 6: printf("Monthly average selected.\n"); break;
             case 7: printf("Save data selected.\n"); break;
             case 0: printf("Goodbye!\n"); break;
@@ -177,4 +179,68 @@ void searchByDate(Weather days[], int count)
     }
 
     printf("Date not found!\n");
+}
+void sortByTemperature(Weather days[], int count)
+{
+    int i, j;
+    Weather temp;
+
+    if (count == 0)
+    {
+        printf("No records found!\n");
+        return;
+    }
+
+    for (i = 0; i < count - 1; i++)
+    {
+        for (j = 0; j < count - i - 1; j++)
+        {
+            if (days[j].celsius > days[j + 1].celsius)
+            {
+                temp = days[j];
+                days[j] = days[j + 1];
+                days[j + 1] = temp;
+            }
+        }
+    }
+
+    printf("Sorted from coldest to warmest!\n");
+    showAllDays(days, count);
+}
+void showColdestDays(Weather days[], int count)
+{
+    int i, j, minIndex;
+    int used[MAX_DAYS] = {0};
+
+    if (count == 0)
+    {
+        printf("No records found!\n");
+        return;
+    }
+
+    printf("\n=== TOP 3 COLDEST DAYS ===\n");
+
+    for (i = 0; i < 3 && i < count; i++)
+    {
+        minIndex = -1;
+
+        for (j = 0; j < count; j++)
+        {
+            if (used[j] == 0)
+            {
+                if (minIndex == -1 ||
+                    days[j].celsius < days[minIndex].celsius)
+                {
+                    minIndex = j;
+                }
+            }
+        }
+
+        used[minIndex] = 1;
+
+        printf("\n%d. Date: %s\n", i + 1, days[minIndex].date);
+        printf("Temperature: %.1f C\n", days[minIndex].celsius);
+        printf("Wind speed: %.1f m/s\n", days[minIndex].wind);
+        printf("Note: %s\n", days[minIndex].note);
+    }
 }
