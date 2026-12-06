@@ -36,3 +36,21 @@ All 9 documented test cases passed.
 The program compiled without errors or warnings.
 Tests were performed using a temporary copy of the
 weather data file to protect the original data.
+
+## Additional test cases
+
+| ID | Test | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| T10 | Add new day | 2026-12-07, -15 C, 2 m/s, Clear | Add fifth record | Saved records: 5 | PASS |
+| T11 | Show all days | 2 | Display 5 records | All 5 records displayed | PASS |
+| T12 | Top 3 coldest days | 5 | -35, -25, -20 C | -35, -25, -20 C | PASS |
+| T13 | Save and reload | Exit, restart, search 2026-12-07 | Load 5 records and find new date | Loaded records: 5, Record found! | PASS |
+
+## Final result
+
+Total tests: 13
+Passed: 13
+Failed: 0
+
+All tests were performed successfully using
+a temporary copy of the original data file.
