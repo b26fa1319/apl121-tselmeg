@@ -32,7 +32,7 @@ gcc -std=c11 -Wall -Wextra -pedantic bd2/main.c -o /tmp/weather_diary
 
 ## Conclusion
 
-All 9 documented test cases passed.
+All 13 documented test cases passed.
 The program compiled without errors or warnings.
 Tests were performed using a temporary copy of the
 weather data file to protect the original data.
