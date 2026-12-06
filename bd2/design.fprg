@@ -1,0 +1,137 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="design"/>
+        <attribute name="authors" value="tslmgalmighty"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-12-06 12:12:01 PM"/>
+        <attribute name="created" value="dHNsbWdhbG1pZ2h0eTtUU0VMTUVHUy1NQUNCT087MjAyNi0xMi0wNjsxMTowMzozNCBBTTszNzY0"/>
+        <attribute name="edited" value="dHNsbWdhbG1pZ2h0eTtUU0VMTUVHUy1NQUNCT087MjAyNi0xMi0wNjsxMjoxMjowMSBQTTs0OzM4ODU="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="choice" type="Integer" array="False" size=""/>
+            <declare name="dates" type="String" array="True" size="366"/>
+            <declare name="celsius" type="Real" array="True" size="366"/>
+            <declare name="wind" type="Real" array="True" size="366"/>
+            <declare name="notes" type="String" array="True" size="366"/>
+            <declare name="count" type="Integer" array="False" size=""/>
+            <declare name="i" type="Integer" array="False" size=""/>
+            <declare name="targetDate" type="String" array="False" size=""/>
+            <declare name="foundIndex" type="Integer" array="False" size=""/>
+            <assign variable="count" expression="0"/>
+            <do expression="choice != 0">
+                <output expression="&quot;=== WEATHER DIARY ===&quot;" newline="True"/>
+                <output expression="&quot;1. Add a day&quot;" newline="True"/>
+                <output expression="&quot;2. Show all days&quot;" newline="True"/>
+                <output expression="&quot;3. Search by date&quot;" newline="True"/>
+                <output expression="&quot;4. Sort by temperature&quot;" newline="True"/>
+                <output expression="&quot;5. Show coldest days&quot;" newline="True"/>
+                <output expression="&quot;6. Monthly average&quot;" newline="True"/>
+                <output expression="&quot;7. Save data&quot;" newline="True"/>
+                <output expression="&quot;0. Exit&quot;" newline="True"/>
+                <output expression="&quot;Choose [0-7]: &quot;" newline="True"/>
+                <input variable="choice"/>
+                <if expression="choice == 1">
+                    <then>
+                        <if expression="count &lt; 366">
+                            <then>
+                                <output expression="&quot;Enter date (YYYY-MM-DD): &quot;" newline="True"/>
+                                <input variable="dates[count]"/>
+                                <output expression="&quot;Enter temperature (C): &quot;" newline="True"/>
+                                <input variable="celsius[count]"/>
+                                <if expression="celsius[count] &gt;= -60 and celsius[count] &lt;= 20">
+                                    <then>
+                                        <output expression="&quot;Enter wind speed (m/s): &quot;" newline="True"/>
+                                        <input variable="wind[count]"/>
+                                        <if expression="wind[count] &gt;= 0 and wind[count] &lt;= 100">
+                                            <then>
+                                                <output expression="&quot;Enter notes: &quot;" newline="False"/>
+                                                <input variable="notes[count]"/>
+                                                <assign variable="count" expression="count + 1"/>
+                                                <output expression="&quot;Day added successfully!&quot;" newline="True"/>
+                                            </then>
+                                            <else>
+                                                <output expression="&quot;Invalid wind speed!&quot;" newline="True"/>
+                                            </else>
+                                        </if>
+                                    </then>
+                                    <else>
+                                        <output expression="&quot;Invalid temperature!&quot;" newline="True"/>
+                                    </else>
+                                </if>
+                            </then>
+                            <else>
+                                <output expression="&quot;Diary is full!&quot;" newline="True"/>
+                            </else>
+                        </if>
+                    </then>
+                    <else>
+                        <if expression="choice == 2">
+                            <then>
+                                <if expression="count &gt; 0">
+                                    <then>
+                                        <for variable="i" start="0" end="count - 1" direction="inc" step="1">
+                                            <output expression="dates[i] &amp; &quot; | &quot; &amp; ToString(celsius[i]) &amp; &quot; C | &quot; &amp; ToString(wind[i]) &amp; &quot; m/s | &quot; &amp; notes[i]" newline="True"/>
+                                        </for>
+                                    </then>
+                                    <else>
+                                        <output expression="&quot;No records found!&quot;" newline="True"/>
+                                    </else>
+                                </if>
+                            </then>
+                            <else>
+                                <if expression="choice == 3">
+                                    <then>
+                                        <output expression="&quot;Enter date to search (YYYY-MM-DD): &quot;" newline="False"/>
+                                        <input variable="targetDate"/>
+                                        <assign variable="foundIndex" expression="searchByDate(dates, count, targetDate)"/>
+                                        <if expression="foundIndex != -1">
+                                            <then>
+                                                <output expression="&quot;Found: &quot; &amp; dates[foundIndex] &amp; &quot; | &quot; &amp; ToString(celsius[foundIndex]) &amp; &quot; C | &quot; &amp; ToString(wind[foundIndex]) &amp; &quot; m/s | &quot; &amp; notes[foundIndex]" newline="True"/>
+                                            </then>
+                                            <else>
+                                                <output expression="&quot;Date not found!&quot;" newline="True"/>
+                                            </else>
+                                        </if>
+                                    </then>
+                                    <else>
+                                        <if expression="choice &gt;= 4 and choice &lt;= 7">
+                                            <then>
+                                                <output expression="&quot;This feature is implemented in the C program.&quot;" newline="True"/>
+                                            </then>
+                                            <else/>
+                                        </if>
+                                    </else>
+                                </if>
+                            </else>
+                        </if>
+                    </else>
+                </if>
+            </do>
+        </body>
+    </function>
+    <function name="searchByDate" type="Integer" variable="foundIndex">
+        <parameters>
+            <parameter name="dates" type="String" array="True"/>
+            <parameter name="count" type="Integer" array="False"/>
+            <parameter name="targetDate" type="String" array="False"/>
+        </parameters>
+        <body>
+            <declare name="foundIndex" type="Integer" array="False" size=""/>
+            <declare name="i" type="Integer" array="False" size=""/>
+            <assign variable="foundIndex" expression="-1"/>
+            <assign variable="i" expression="0"/>
+            <while expression="i &lt; count and foundIndex == -1">
+                <if expression="dates[i] == targetDate">
+                    <then>
+                        <assign variable="foundIndex" expression="i"/>
+                    </then>
+                    <else/>
+                </if>
+                <assign variable="i" expression="i + 1"/>
+            </while>
+        </body>
+    </function>
+</flowgorithm>
